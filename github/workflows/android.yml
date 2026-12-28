@@ -1,0 +1,25 @@
+name: Build APK
+on: [push, workflow_dispatch]
+jobs:
+  apk:
+    runs-on: ubuntu-22.04
+    container: barichello/godot-ci:4.3
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unzip
+        run: unzip -o haraz-flat.zip
+      - name: Setup
+        run: |
+          mkdir -p ~/.local/share/godot/export_templates ~/.config
+          mv /root/.config/godot ~/.config/godot
+          mv /root/.local/share/godot/export_templates/4.3.stable ~/.local/share/godot/export_templates/
+      - name: Export
+        run: |
+          mkdir -p build
+          godot --headless --path . --import
+          godot --headless --path . --export-debug Android build/haraz.apk
+          test -s build/haraz.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: haraz-apk
+          path: build/haraz.apk
